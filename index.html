@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14233b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="교대근무표">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>나의 교대근무표</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#17243a;--muted:#728096;--line:#e7edf5;--blue:#dcecff;--blue-ink:#225a9a;--orange:#ffead5;--orange-ink:#9b4c0d;--gray:#e9edf2;--gray-ink:#596579;--accent:#244b7a;--green:#e0f3e8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+header{background:linear-gradient(135deg,#14233b,#274d78);color:#fff;padding:calc(env(safe-area-inset-top) + 18px) 20px 24px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:13px;opacity:.78;letter-spacing:.04em}.settings{border:1px solid #ffffff55;background:#ffffff18;color:#fff;border-radius:12px;padding:9px 12px;font-size:13px}
+h1{font-size:25px;margin:8px 0 4px}.sub{font-size:13px;color:#d2deed}
+main{max-width:760px;margin:0 auto;padding:16px 15px 42px}
+.today{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:-3px;box-shadow:0 6px 20px #17243a0a}
+.today-label{font-size:12px;color:var(--muted)}.today-row{display:flex;align-items:center;justify-content:space-between;margin-top:7px;gap:12px}.today-date{font-weight:700;font-size:18px}.today-duty{font-size:15px;font-weight:700;padding:8px 13px;border-radius:12px}
+.monthbar{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 12px}.monthbar h2{font-size:20px;margin:0}.nav{display:flex;gap:8px}.nav button{width:38px;height:36px;border:1px solid var(--line);background:#fff;border-radius:11px;font-size:19px;color:var(--ink)}
+.calendar{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 9px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.weekday{text-align:center;color:var(--muted);font-size:11px;padding:4px 0 8px}.day{min-height:69px;border-radius:12px;padding:7px 3px 5px;text-align:center;position:relative;border:1px solid transparent}.day.empty{background:transparent}.num{font-size:13px;font-weight:650}.tag{display:inline-block;margin-top:7px;border-radius:7px;padding:4px 5px;font-size:11px;font-weight:750;min-width:30px}.day.todaymark{border-color:#315f94;box-shadow:inset 0 0 0 1px #315f94}.day.selected{outline:2px solid #9cb6d4}.day.weekend .num{color:#68768a}
+.duty-day{background:var(--blue);color:var(--blue-ink)}.duty-night{background:var(--orange);color:var(--orange-ink)}.duty-off{background:var(--gray);color:var(--gray-ink)}.duty-weekend{background:#f0e8ff;color:#63459a}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;padding:13px 4px 2px;color:var(--muted);font-size:11px}.dot{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:5px}
+.detail{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}.detail h3{margin:0 0 12px;font-size:15px}.detail-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);gap:10px;font-size:13px}.detail-row:first-of-type{border-top:0}.muted{color:var(--muted)}.pill{border-radius:8px;padding:5px 9px;font-weight:700;font-size:12px;white-space:nowrap}
+.note{font-size:11px;line-height:1.6;color:var(--muted);margin:14px 3px}
+dialog{border:0;border-radius:20px;width:min(92vw,440px);padding:0;box-shadow:0 20px 60px #0b193355}dialog::backdrop{background:#101b2c88}.modal{padding:20px}.modal h2{margin:0 0 7px;font-size:19px}.modal p{font-size:12px;color:var(--muted);line-height:1.55}.field{margin:15px 0}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:7px}.field input{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;font-size:15px;background:#f8fafd;color:var(--ink)}.actions{display:flex;gap:8px;margin-top:18px}.actions button{flex:1;padding:12px;border:0;border-radius:11px;font-weight:700}.save{background:var(--accent);color:#fff}.cancel{background:#edf1f6;color:var(--ink)}
+footer{text-align:center;color:#9aa5b5;font-size:10px;padding:22px}
+@media(min-width:560px){.day{min-height:84px;padding-top:10px}.tag{margin-top:10px;font-size:12px}.calendar{gap:7px;padding:15px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div class="brand">MY SHIFT · 4-DAY ROTATION</div><button class="settings" id="openSettings">근무 기준 설정</button></div>
+ <h1>나의 교대근무표</h1><div class="sub">주주야비 · 월별 일정</div>
+</header>
+<main>
+ <section class="today">
+  <div class="today-label">오늘의 근무</div>
+  <div class="today-row"><div><div class="today-date" id="todayDate">-</div><div class="sub" style="color:#728096;margin-top:3px" id="todayExtra">기준일에 따라 자동 계산</div></div><div class="today-duty" id="todayDuty">-</div></div>
+ </section>
+ <div class="monthbar"><h2 id="monthTitle">2026년 11월</h2><div class="nav"><button id="prev" aria-label="이전 달">‹</button><button id="next" aria-label="다음 달">›</button></div></div>
+ <section class="calendar" id="calendar" aria-label="월별 근무 달력"></section>
+ <div class="legend">
+  <span><i class="dot" style="background:#b8d8fa"></i>주간</span>
+  <span><i class="dot" style="background:#ffd3a9"></i>야간</span>
+  <span><i class="dot" style="background:#d5dce5"></i>비번</span>
+  <span><i class="dot" style="background:#d9c8f5"></i>주말 주간순번 휴무</span>
+ </div>
+ <section class="detail"><h3 id="detailTitle">이번 달 근무 내역</h3><div id="details"></div></section>
+ <p class="note">※ 2026년 11월 23일을 첫 야간(주주야비 중 3일째)으로 계산합니다. 주말 주간 순번은 휴무로 표시하지만 순번은 계속 진행합니다. 주말 야간은 당일 08:30부터 다음 날 08:30까지입니다. 평일 야간의 상세 시간은 별도 입력되지 않아 '야간'으로만 표시합니다.</p>
+</main>
+<footer>근무 기준은 이 기기에 저장됩니다.</footer>
+<dialog id="settingsDialog">
+ <div class="modal">
+  <h2>근무 기준 설정</h2>
+  <p>기준일과 해당 날짜의 주기를 수정하면 이후 근무표가 다시 계산됩니다. 현재 기본값은 2026년 11월 23일 · 야간입니다.</p>
+  <div class="field"><label for="anchorDate">기준 날짜</label><input type="date" id="anchorDate" value="2026-11-23"></div>
+  <div class="field"><label for="anchorType">기준 날짜의 근무</label><select id="anchorType" style="width:100%;padding:12px;border:1px solid #e7edf5;border-radius:11px;font-size:15px"><option value="2">야간 (주주야비 3일째)</option><option value="0">주간 (주주야비 1일째)</option><option value="1">주간 (주주야비 2일째)</option><option value="3">비번 (주주야비 4일째)</option></select></div>
+  <div class="actions"><button class="cancel" id="cancelSettings">취소</button><button class="save" id="saveSettings">저장하기</button></div>
+ </div>
+</dialog>
+<script>
+const $=id=>document.getElementById(id);
+const names=['주간','주간','야간','비번'];
+const short=['주','주','야','비'];
+const today=new Date(); today.setHours(0,0,0,0);
+let view=new Date(today.getFullYear(),today.getMonth(),1);
+let selected=null;
+let config={date:'2026-11-23',phase:2};
+try{const saved=JSON.parse(localStorage.getItem('shiftRosterConfig'));if(saved?.date && Number.isInteger(saved.phase))config=saved}catch(e){}
+const parseDate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmt=(d,opt={})=>new Intl.DateTimeFormat('ko-KR',opt).format(d);
+const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function phaseOf(d){const anchor=parseDate(config.date);const diff=Math.round((d-anchor)/86400000);return ((config.phase+diff)%4+4)%4}
+function info(d){
+ const k=key(d);
+ // 실제로 알려준 초기 근무 기록은 순환 계산보다 우선 표시
+ if(k>='2026-11-17'&&k<='2026-11-20')return {label:'주간',short:'주',cls:'duty-day',detail:'실제 근무 기록 · 주간'};
+ if(k==='2026-11-21'||k==='2026-11-22')return {label:'휴무',short:'휴',cls:'duty-weekend',detail:'실제 근무 기록 · 휴일'};
+ const p=phaseOf(d),dow=d.getDay(),weekend=dow===0||dow===6;
+ if(weekend&&(p===0||p===1))return {label:'휴무',short:'휴',cls:'duty-weekend',detail:'주간 순번 · 주말 휴무'};
+ if(weekend&&p===2)return {label:'야간',short:'야',cls:'duty-night',detail:'08:30 ~ 익일 08:30'};
+ if(p===0||p===1)return {label:'주간',short:'주',cls:'duty-day',detail:'주간 근무'};
+ if(p===2)return {label:'야간',short:'야',cls:'duty-night',detail:weekend?'08:30 ~ 익일 08:30':'야간 근무'};
+ return {label:'비번',short:'비',cls:'duty-off',detail:'비번 · 휴무'};
+}
+function render(){
+ $('monthTitle').textContent=`${view.getFullYear()}년 ${view.getMonth()+1}월`;
+ $('todayDate').textContent=fmt(today,{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+ const ti=info(today);$('todayDuty').textContent=ti.label;$('todayDuty').className='today-duty '+ti.cls;
+ $('todayExtra').textContent=ti.detail;
+ const cal=$('calendar');cal.innerHTML='';
+ ['일','월','화','수','목','금','토'].forEach(x=>{const e=document.createElement('div');e.className='weekday';e.textContent=x;cal.append(e)});
+ const first=new Date(view.getFullYear(),view.getMonth(),1),last=new Date(view.getFullYear(),view.getMonth()+1,0);
+ for(let i=0;i<first.getDay();i++){const e=document.createElement('div');e.className='day empty';cal.append(e)}
+ for(let n=1;n<=last.getDate();n++){
+  const d=new Date(view.getFullYear(),view.getMonth(),n),v=info(d),e=document.createElement('button');
+  e.type='button';e.className=`day ${v.cls} ${d.getDay()===0||d.getDay()===6?'weekend':''} ${d.getTime()===today.getTime()?'todaymark':''} ${selected===key(d)?'selected':''}`;
+  e.style.background=v.cls==='duty-day'?'#dcecff':v.cls==='duty-night'?'#ffead5':v.cls==='duty-off'?'#e9edf2':v.cls==='duty-weekend'?'#f0e8ff':'transparent';
+  e.style.color=v.cls==='duty-day'?'#225a9a':v.cls==='duty-night'?'#9b4c0d':v.cls==='duty-off'?'#596579':'#63459a';
+  e.innerHTML=`<div class="num">${n}</div><span class="tag">${v.short}</span>`;
+  e.addEventListener('click',()=>{selected=key(d);renderDetails(d);renderCalendarSelection()});cal.append(e);
+ }
+ renderDetails(selected?parseDate(selected):null);
+}
+function renderCalendarSelection(){document.querySelectorAll('.day').forEach(e=>e.classList.remove('selected'));if(selected){const day=Number(selected.slice(-2));const idx=7+new Date(view.getFullYear(),view.getMonth(),1).getDay()+day-1;const el=$('calendar').children[idx];if(el)el.classList.add('selected')}}
+function renderDetails(chosen){
+ const d=chosen||new Date(view.getFullYear(),view.getMonth(),1);
+ $('detailTitle').textContent=chosen?fmt(d,{month:'long',day:'numeric',weekday:'long'})+' 근무 정보':'이번 달 근무 내역';
+ const start=chosen?d:new Date(view.getFullYear(),view.getMonth(),1),end=chosen?d:new Date(view.getFullYear(),view.getMonth()+1,0);
+ const wrap=$('details');wrap.innerHTML='';
+ for(let x=new Date(start);x<=end;x.setDate(x.getDate()+1)){
+  const v=info(x),row=document.createElement('div');row.className='detail-row';
+  const date=document.createElement('span');date.textContent=fmt(x,{month:'numeric',day:'numeric',weekday:'short'});
+  const right=document.createElement('span');right.style.display='flex';right.style.alignItems='center';right.style.gap='8px';
+  const detail=document.createElement('span');detail.className='muted';detail.textContent=v.detail;
+  const pill=document.createElement('span');pill.className='pill';pill.textContent=v.label;pill.style.background=v.cls==='duty-day'?'#dcecff':v.cls==='duty-night'?'#ffead5':v.cls==='duty-off'?'#e9edf2':'#f0e8ff';pill.style.color=v.cls==='duty-day'?'#225a9a':v.cls==='duty-night'?'#9b4c0d':v.cls==='duty-off'?'#596579':'#63459a';
+  right.append(detail,pill);row.append(date,right);wrap.append(row);
+ }
+}
+$('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);selected=null;render()};
+$('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);selected=null;render()};
+$('openSettings').onclick=()=>{$('anchorDate').value=config.date;$('anchorType').value=String(config.phase);$('settingsDialog').showModal()};
+$('cancelSettings').onclick=()=>$('settingsDialog').close();
+$('saveSettings').onclick=()=>{const date=$('anchorDate').value,phase=Number($('anchorType').value);if(!date)return;config={date,phase};localStorage.setItem('shiftRosterConfig',JSON.stringify(config));selected=null;$('settingsDialog').close();render()};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>
